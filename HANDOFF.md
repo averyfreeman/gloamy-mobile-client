@@ -15,6 +15,9 @@ gloamy-mobile-client/
 ├── HANDOFF.md                  # This specification & parity contract
 ├── contracts/
 │   └── openapi.json            # Synced from gloamy-backend (/api/openapi.json)
+├── docs/
+│   ├── openapi.json            # Mobile-perspective OpenAPI 3.1.0 parity roadmap (x-gloamy-milestone)
+│   └── OPENAPI.md              # Conventional OpenAPI roadmap & Mermaid parity diagram
 ├── android/                    # Kotlin + Jetpack Compose + Ktor/OkHttp + Gradle
 └── ios/                        # Swift + SwiftUI + URLSession + Xcode/SwiftPM
 ```
@@ -81,7 +84,7 @@ gloamy-mobile-client/
 ## 4. Verification & CI Gates
 
 Before any milestone is marked complete:
-1. **Contract Sync:** Re-fetch `contracts/openapi.json` from `gloamy-backend` (`GET /api/openapi.json`) and verify no unmapped fields.
+1. **Contract Sync:** Re-fetch `contracts/openapi.json` from `gloamy-backend` (`GET /api/openapi.json`), refresh `docs/openapi.json` and `docs/OPENAPI.md` via `sync_openapi_specs.py`, and verify no unmapped fields.
 2. **Android:** `./gradlew testDebugUnitTest lintDebug assembleDebug`
 3. **iOS:** `xcodebuild test -scheme GloamyMobile -destination 'platform=iOS Simulator,name=iPhone 16'` (or `swift test` for shared SwiftPM networking/models package).
 4. **Parity Sign-Off:** Confirm every M1–M5 item above passes on both platforms with matching screenshots/behavior.
