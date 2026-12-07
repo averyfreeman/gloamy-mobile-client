@@ -75,12 +75,13 @@ Mobile is a remote `gloamyd` interface and does not access the daemon's local Un
 | `POST /api/auth/owner/exchange` | planned | Exchange a host-issued code and keep the owner token in memory only. |
 | `GET /api/auth/owner/session` | planned | Validate the volatile owner token when opening provider settings. |
 | `POST /api/auth/owner/logout` | planned | Revoke the token when leaving provider settings. |
-| `GET /api/integrations/openai-api/credential` | planned | Show configured/source state without displaying key material. |
+| `GET /api/integrations/openai-api/credential` | planned | Show configured source, whether API-key auth is selected, and whether a stored key can be removed, without displaying key material. |
 | `PUT /api/integrations/openai-api/credential` | planned | Send a key from a secure native field; never persist it on the mobile device. |
 | `DELETE /api/integrations/openai-api/credential` | planned | Remove the config-stored key; explain that environment keys are managed on the host. |
+| `POST /api/integrations/openai-api/credential/verify` | planned | Explicitly verify using OpenAI's models endpoint without sending an inference request; show invalid credential, insufficient permissions, and network/service failure separately. |
 | `POST /api/integrations/openai-codex/oauth` | planned | Start browser-based ChatGPT verification and display the user code. |
 | `GET`, `DELETE /api/integrations/openai-codex/oauth/{id}` | planned | Poll or cancel the authorization flow. |
 | `GET /api/integrations/openai-codex/models` | planned | Show available models and selected-model state. |
 | `POST /api/integrations/openai-codex/model` | planned | Apply a model after successful sign-in. |
 
-API-key setup and ChatGPT sign-in are distinct auth methods. Keep credentials separate from provider/model selection. Both clients must use TLS and match loading, success, expiry, denial, cancellation, and retry behavior. Codex App Server orchestration remains deferred.
+API-key setup and ChatGPT sign-in are distinct auth methods. Keep credential source, verification state, and provider/model selection separate. Both clients must use TLS and match loading, success, expiry, denial, cancellation, and retry behavior. Codex App Server orchestration remains deferred.
