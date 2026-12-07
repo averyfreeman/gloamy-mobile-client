@@ -85,3 +85,7 @@ Mobile is a remote `gloamyd` interface and does not access the daemon's local Un
 | `POST /api/integrations/openai-codex/model` | planned | Apply a model after successful sign-in. |
 
 API-key setup and ChatGPT sign-in are distinct auth methods. Keep credential source, verification state, and provider/model selection separate. Both clients must use TLS and match loading, success, expiry, denial, cancellation, and retry behavior. Codex App Server orchestration remains deferred.
+
+## Memory settings
+
+The Memory settings operations apply to the local gateway. They are outside the current shared mobile session contract.
