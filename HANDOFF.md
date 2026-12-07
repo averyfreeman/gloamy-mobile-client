@@ -31,6 +31,10 @@ gloamy-mobile-client/
 
 ## 2. Backend Connection, Auth & Transport Requirements
 
+### Gateway API Compatibility
+
+The mobile release version advances independently of the gateway, web, and desktop releases. The pinned `contracts/openapi.json` defines the supported gateway API. When native clients are implemented, check the unauthenticated `GET /api/openapi.json` on connect and reconnect. Allow patch versions in the same major and minor. If the gateway reports a different major or minor, or its contract cannot be verified, show the expected API version and keep saved credentials intact.
+
 ### Transport Security (TLS Required)
 - iOS App Transport Security (ATS) and Android `networkSecurityConfig` block cleartext `http://` and `ws://` by default.
 - Connect to `gloamy-backend` over **HTTPS / WSS** (e.g., **Tailscale Serve** `https://<machine>.tailnet.ts.net` or a TLS reverse proxy). Allow local `http://127.0.0.1:*` / LAN debug overrides only in debug builds.
