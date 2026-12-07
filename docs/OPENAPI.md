@@ -89,3 +89,7 @@ API-key setup and ChatGPT sign-in are distinct auth methods. Keep credential sou
 ## Memory settings
 
 The Memory settings operations apply to the local gateway. They are outside the current shared mobile session contract.
+
+## Office skill profiles
+
+The macOS office profile pilot is a local gateway feature. Shared employee profile assignment and native mobile UI remain future work.
