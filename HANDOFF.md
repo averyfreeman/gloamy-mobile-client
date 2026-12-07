@@ -78,6 +78,21 @@ gloamy-mobile-client/
 | **M3: History & Threads** | `GET /api/history`, `GET /api/session/{thread_id}` | `HistoryScreen` + thread detail | `HistoryView` + thread detail |
 | **M4: Status, Cost & Memory** | `GET /api/status`, `GET /api/cost`, `GET /api/memory`, `POST /api/memory`, `DELETE /api/memory/{key}` | `StatusScreen` + `MemoryScreen` | `StatusView` + `MemoryView` |
 | **M5: Cron & Config** | `GET /api/cron`, `POST /api/cron`, `DELETE /api/cron/{id}`, `GET /api/config` | `CronScreen` + `SettingsScreen` | `CronView` + `SettingsView` |
+| **M6: Host-owned OpenAI settings** | Owner-code exchange, API-key status/set/clear, ChatGPT OAuth start/poll/cancel, model list/select | `OpenAiSettingsScreen` with volatile owner session, secure key entry, and browser handoff | Matching `OpenAISettingsView` and owner-session lifecycle |
+
+### M6: Host-owned OpenAI settings contract
+
+Mobile is a remote interface to a server running `gloamyd`; it does not need a local daemon socket. The host owner runs `gloamyd owner-code` on the daemon host and supplies the single-use code to the mobile app over an authenticated, encrypted connection. The app exchanges it with `POST /api/auth/owner/exchange` and keeps the returned owner token in process memory only. It must never place this token beside the employee session in Keystore or Keychain.
+
+Android and iOS must implement the same flow and state transitions:
+
+1. In Settings → Models → OpenAI, show employee-facing credential state without exposing key material. Keep credential presence/source separate from the currently selected provider/model.
+2. For shared gateways, require a host-owner code before any provider credential change. `GET /api/integrations/openai-api/credential` returns only `configured` and `source`. `PUT` accepts a key and never returns it; `DELETE` removes only the value stored in Gloamy config. A key provided through the daemon environment cannot be removed from this screen.
+3. ChatGPT sign-in uses `POST /api/integrations/openai-codex/oauth`; open its HTTPS verification URI in the system browser, display the user code, and poll `GET /oauth/{id}`. Send `DELETE /oauth/{id}` when the user cancels. Do not translate this login into an API-key prompt.
+4. After sign-in, use `GET /api/integrations/openai-codex/models` and `POST /api/integrations/openai-codex/model`. Keep the owner token only while the settings flow is open; revoke it with `POST /api/auth/owner/logout` when leaving Settings. Clear it on 401, app process restart, or its 15-minute expiry.
+5. Show API key auth and ChatGPT sign-in as distinct choices. Codex App Server orchestration remains out of scope.
+
+The mobile repository currently contains only the contract and planning documents; `android/` and `ios/` application sources are not present. This M6 describes the required parity target and must remain open until both native clients implement and verify the flow.
 
 ---
 
