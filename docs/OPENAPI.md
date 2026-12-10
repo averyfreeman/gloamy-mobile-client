@@ -1,4 +1,4 @@
-# Gloamy Mobile Client — OpenAPI Roadmap & Parity Spec (`docs/openapi.json`)
+# Owly Mobile Client — OpenAPI Roadmap & Parity Spec (`docs/openapi.json`)
 
 - **Spec File:** [`docs/openapi.json`](./openapi.json)
 - **Pinned Contract Baseline:** [`contracts/openapi.json`](../contracts/openapi.json)
@@ -22,7 +22,7 @@ flowchart LR
     EP_M4["/api/status, /api/cost*, /api/memory*"]
     EP_M5["/api/cron*, /api/config"]
 
-    D["gloamy-backend Daemon\n(HTTPS / WSS via Tailscale or TLS proxy)"]
+    D["owly-backend Daemon\n(HTTPS / WSS via Tailscale or TLS proxy)"]
 
     M1 -.->|"planned"| EP_M1
     M2 -.->|"planned"| EP_M2
@@ -68,7 +68,7 @@ flowchart LR
 
 The mobile repository currently has no Android or iOS application source, so these owner-scoped routes are a contract and implementation target. Backend and shared web support them; native clients must implement matching behavior on both platforms before M6 is complete.
 
-Mobile is a remote `gloamyd` interface and does not access the daemon's local Unix socket. The host owner runs `gloamyd owner-code` on the daemon host and provides the one-time code through the mobile settings screen. The app exchanges it over HTTPS and keeps the resulting owner token in process memory only; do not store it in Keystore or Keychain beside the employee session.
+Mobile is a remote `owlyd` interface and does not access the daemon's local Unix socket. The host owner runs `owlyd owner-code` on the daemon host and provides the one-time code through the mobile settings screen. The app exchanges it over HTTPS and keeps the resulting owner token in process memory only; do not store it in Keystore or Keychain beside the employee session.
 
 | Endpoint | Mobile status | Required mobile behavior |
 | :--- | :--- | :--- |

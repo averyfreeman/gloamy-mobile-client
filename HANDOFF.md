@@ -1,7 +1,7 @@
-# Gloamy Mobile Client — Engineering Handoff (`HANDOFF.md`)
+# Owly Mobile Client — Engineering Handoff (`HANDOFF.md`)
 
-**Repository:** `averyfreeman/gloamy-mobile-client`  
-**Backend Contract:** `averyfreeman/gloamy-backend` (`GET /api/openapi.json`, pinned in `contracts/openapi.json`)  
+**Repository:** `averyfreeman/owly-mobile-client`  
+**Backend Contract:** `averyfreeman/owly-backend` (`GET /api/openapi.json`, pinned in `contracts/openapi.json`)  
 **Platforms:** Native **Android (Kotlin + Jetpack Compose)** and Native **iOS (Swift + SwiftUI)** in a single monorepo.
 
 ---
@@ -11,12 +11,12 @@
 Both mobile apps MUST be developed **side-by-side in lockstep** inside this repository:
 
 ```text
-gloamy-mobile-client/
+owly-mobile-client/
 ├── HANDOFF.md                  # This specification & parity contract
 ├── contracts/
-│   └── openapi.json            # Synced from gloamy-backend (/api/openapi.json)
+│   └── openapi.json            # Synced from owly-backend (/api/openapi.json)
 ├── docs/
-│   ├── openapi.json            # Mobile-perspective OpenAPI 3.1.0 parity roadmap (x-gloamy-milestone)
+│   ├── openapi.json            # Mobile-perspective OpenAPI 3.1.0 parity roadmap (x-owly-milestone)
 │   └── OPENAPI.md              # Conventional OpenAPI roadmap & Mermaid parity diagram
 ├── android/                    # Kotlin + Jetpack Compose + Ktor/OkHttp + Gradle
 └── ios/                        # Swift + SwiftUI + URLSession + Xcode/SwiftPM
@@ -24,7 +24,7 @@ gloamy-mobile-client/
 
 ### Strict Parallel-Development Rules
 1. **No Single-Platform Features:** Every PR or milestone MUST implement the same user flow, state machine, and error handling on **both** `android/` and `ios/` before merging.
-2. **Contract-First DTOs:** Every request/response model MUST match `contracts/openapi.json` (generated or 1:1 validated against `gloamy-backend`). Never invent ad-hoc JSON fields on one platform.
+2. **Contract-First DTOs:** Every request/response model MUST match `contracts/openapi.json` (generated or 1:1 validated against `owly-backend`). Never invent ad-hoc JSON fields on one platform.
 3. **Unified Streaming Protocol:** Use **WebSocket (`/ws/chat`)** as the single primary real-time chat/tool stream on both platforms. Do **not** subscribe to `/api/events` SSE unless an explicit developer diagnostics toggle is enabled (use `?observability=off` or omit SSE to save mobile battery & bandwidth).
 
 ---
@@ -37,7 +37,7 @@ The mobile release version advances independently of the gateway, web, and deskt
 
 ### Transport Security (TLS Required)
 - iOS App Transport Security (ATS) and Android `networkSecurityConfig` block cleartext `http://` and `ws://` by default.
-- Connect to `gloamy-backend` over **HTTPS / WSS** (e.g., **Tailscale Serve** `https://<machine>.tailnet.ts.net` or a TLS reverse proxy). Allow local `http://127.0.0.1:*` / LAN debug overrides only in debug builds.
+- Connect to `owly-backend` over **HTTPS / WSS** (e.g., **Tailscale Serve** `https://<machine>.tailnet.ts.net` or a TLS reverse proxy). Allow local `http://127.0.0.1:*` / LAN debug overrides only in debug builds.
 
 ### Authentication & 30-Day Session Handshake
 1. **Initial Pairing / Login:**
@@ -86,12 +86,12 @@ The mobile release version advances independently of the gateway, web, and deskt
 
 ### M6: Host-owned OpenAI settings contract
 
-Mobile is a remote interface to a server running `gloamyd`; it does not need a local daemon socket. The host owner runs `gloamyd owner-code` on the daemon host and supplies the single-use code to the mobile app over an authenticated, encrypted connection. The app exchanges it with `POST /api/auth/owner/exchange` and keeps the returned owner token in process memory only. It must never place this token beside the employee session in Keystore or Keychain.
+Mobile is a remote interface to a server running `owlyd`; it does not need a local daemon socket. The host owner runs `owlyd owner-code` on the daemon host and supplies the single-use code to the mobile app over an authenticated, encrypted connection. The app exchanges it with `POST /api/auth/owner/exchange` and keeps the returned owner token in process memory only. It must never place this token beside the employee session in Keystore or Keychain.
 
 Android and iOS must implement the same flow and state transitions:
 
 1. In Settings → Models → OpenAI, show credential state without exposing key material. Keep configured source and whether API-key auth is selected separate from whether OpenAI has verified the key. The daemon stores the OpenAI key in encrypted `openai_api_key`, separate from the generic selected-provider `api_key`.
-2. For shared gateways, require a host-owner code before any provider credential change or verification. `GET /api/integrations/openai-api/credential` returns `configured`, `source`, `selected`, and `stored`. `POST /api/integrations/openai-api/credential/verify` checks `GET /v1/models` without sending an inference request; render verified, rejected credential, insufficient permissions, not configured, and service/network unavailable distinctly. `PUT` accepts a key and never returns it; `DELETE` removes only the value stored in Gloamy config. A key provided through the daemon environment cannot be removed from this screen.
+2. For shared gateways, require a host-owner code before any provider credential change or verification. `GET /api/integrations/openai-api/credential` returns `configured`, `source`, `selected`, and `stored`. `POST /api/integrations/openai-api/credential/verify` checks `GET /v1/models` without sending an inference request; render verified, rejected credential, insufficient permissions, not configured, and service/network unavailable distinctly. `PUT` accepts a key and never returns it; `DELETE` removes only the value stored in Owly config. A key provided through the daemon environment cannot be removed from this screen.
 3. ChatGPT sign-in uses `POST /api/integrations/openai-codex/oauth`; open its HTTPS verification URI in the system browser, display the user code, and poll `GET /oauth/{id}`. Send `DELETE /oauth/{id}` when the user cancels. Do not translate this login into an API-key prompt.
 4. After sign-in, use `GET /api/integrations/openai-codex/models` and `POST /api/integrations/openai-codex/model`. Keep the owner token only while the settings flow is open; revoke it with `POST /api/auth/owner/logout` when leaving Settings. Clear it on 401, app process restart, or its 15-minute expiry.
 5. Show API key auth and ChatGPT sign-in as distinct choices. Codex App Server orchestration remains out of scope.
@@ -103,7 +103,7 @@ The mobile repository currently contains only the contract and planning document
 ## 4. Verification & CI Gates
 
 Before any milestone is marked complete:
-1. **Contract Sync:** Re-fetch `contracts/openapi.json` from `gloamy-backend` (`GET /api/openapi.json`), refresh `docs/openapi.json` and `docs/OPENAPI.md` via `sync_openapi_specs.py`, and verify no unmapped fields.
+1. **Contract Sync:** Re-fetch `contracts/openapi.json` from `owly-backend` (`GET /api/openapi.json`), refresh `docs/openapi.json` and `docs/OPENAPI.md` via `sync_openapi_specs.py`, and verify no unmapped fields.
 2. **Android:** `./gradlew testDebugUnitTest lintDebug assembleDebug`
-3. **iOS:** `xcodebuild test -scheme GloamyMobile -destination 'platform=iOS Simulator,name=iPhone 16'` (or `swift test` for shared SwiftPM networking/models package).
+3. **iOS:** `xcodebuild test -scheme OwlyMobile -destination 'platform=iOS Simulator,name=iPhone 16'` (or `swift test` for shared SwiftPM networking/models package).
 4. **Parity Sign-Off:** Confirm every M1–M5 item above passes on both platforms with matching screenshots/behavior.
