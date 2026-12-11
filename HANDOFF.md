@@ -48,7 +48,7 @@ The mobile release version advances independently of the gateway, web, and deskt
      ```json
      {
        "paired": true,
-       "token": "zc_...",
+       "token": "owly_...",
        "expires_at": "2027-01-02T00:00:00Z",
        "ttl_secs": 2592000,
        "client": "mobile-android"
