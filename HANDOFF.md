@@ -1,6 +1,6 @@
 # Owly Mobile Client — Engineering Handoff (`HANDOFF.md`)
 
-**Repository:** `averyfreeman/owly-mobile-client`  
+**Repository:** `averyfreeman/owly-mobile`  
 **Backend Contract:** `averyfreeman/owly-backend` (`GET /api/openapi.json`, pinned in `contracts/openapi.json`)  
 **Platforms:** Native **Android (Kotlin + Jetpack Compose)** and Native **iOS (Swift + SwiftUI)** in a single monorepo.
 
@@ -11,7 +11,7 @@
 Both mobile apps MUST be developed **side-by-side in lockstep** inside this repository:
 
 ```text
-owly-mobile-client/
+owly-mobile/
 ├── HANDOFF.md                  # This specification & parity contract
 ├── contracts/
 │   └── openapi.json            # Synced from owly-backend (/api/openapi.json)
