@@ -1,0 +1,53 @@
+{
+  "contract_version": "0.6.0",
+  "transport": "http",
+  "route": "/api/providers",
+  "request": {
+    "method": "GET",
+    "authorization": "employee bearer token (shared) or paired bearer token (local)"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "providers": [
+        {
+          "connected": false,
+          "description": "OpenAI models using an API key",
+          "id": "openai-api",
+          "name": "OpenAI",
+          "status": "available"
+        },
+        {
+          "connected": false,
+          "description": "ChatGPT subscription models via OAuth device-code login",
+          "id": "openai-codex",
+          "name": "OpenAI Codex (ChatGPT OAuth)",
+          "setup_capability": "oauth_device_code",
+          "status": "available"
+        },
+        {
+          "connected": false,
+          "description": "Claude models via Anthropic API",
+          "id": "anthropic",
+          "name": "Anthropic",
+          "status": "available"
+        },
+        {
+          "connected": false,
+          "description": "Gemini models via Google AI API",
+          "id": "gemini",
+          "name": "Google Gemini",
+          "status": "available"
+        },
+        {
+          "connected": false,
+          "description": "Custom OpenAI-compatible inference server (Ollama, vLLM, local)",
+          "id": "compatible",
+          "name": "OpenAI-Compatible Endpoint",
+          "status": "available"
+        }
+      ]
+    }
+  },
+  "source": "live local and shared v0.6.0 gateway snapshots with credentials and timestamps removed"
+}

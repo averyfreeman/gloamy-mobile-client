@@ -1,0 +1,74 @@
+{
+  "contract_version": "0.6.0",
+  "transport": "shared-http",
+  "auth_scope": "employee-session",
+  "deterministic": true,
+  "thread_id": "11111111-1111-4111-8111-111111111111",
+  "steps": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/chat",
+        "body": {
+          "message": "Remember that the launch checklist is ready."
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "fixture-model",
+          "response": "The launch checklist is ready.",
+          "thread_id": "11111111-1111-4111-8111-111111111111"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/history"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "history": [
+            {
+              "created_at": "2026-01-01T00:00:00Z",
+              "id": "11111111-1111-4111-8111-111111111111",
+              "message_count": 2,
+              "title": "Remember that the launch checklist is ready.",
+              "updated_at": "2026-01-01T00:00:01Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/session/{thread_id}"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "messages": [
+            {
+              "content": "Remember that the launch checklist is ready.",
+              "role": "user"
+            },
+            {
+              "content": "The launch checklist is ready.",
+              "role": "assistant"
+            }
+          ],
+          "thread_id": "11111111-1111-4111-8111-111111111111"
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "saved_on_successful_chat": true,
+    "history_is_employee_scoped": true,
+    "thread_is_resumable": true,
+    "streaming": false
+  }
+}

@@ -1,0 +1,25 @@
+# Android/Gradle generated state
+.gradle/
+android/.gradle/
+android/local.properties
+android/**/build/
+android/**/captures/
+android/**/.cxx/
+
+# Local QA and release evidence
+artifacts/
+*.apk
+*.aab
+*.apks
+*.jks
+*.keystore
+*.p12
+*.certs.txt
+
+# IDE and machine-local state
+.idea/
+*.iml
+.DS_Store
+scripts/__pycache__/
+
+.kotlin/

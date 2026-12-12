@@ -1,0 +1,25 @@
+{
+  "contract_version": "0.6.0",
+  "transport": "local-websocket-complete-only",
+  "route": "/ws/chat",
+  "request": {
+    "type": "message",
+    "content": "Reply with the word ready."
+  },
+  "events": [
+    {
+      "type": "done",
+      "full_response": "ready"
+    }
+  ],
+  "assertions": {
+    "completion_event": "done",
+    "forbidden_event_types": [
+      "chunk",
+      "tool_call",
+      "tool_result"
+    ],
+    "close_after_completion": false
+  },
+  "source": "owly-backend v0.6.0 local gateway implementation"
+}
