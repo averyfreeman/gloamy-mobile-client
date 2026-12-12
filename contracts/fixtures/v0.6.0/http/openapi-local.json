@@ -1,0 +1,2033 @@
+{
+  "components": {
+    "responses": {
+      "Unauthorized": {
+        "description": "Authentication required"
+      }
+    },
+    "schemas": {
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "session_id": {
+            "description": "Resume a conversation session",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "thread_id": {
+            "deprecated": true,
+            "description": "Alias for session_id",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "ChatResponse": {
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "response": {
+            "type": "string"
+          },
+          "thread_id": {
+            "description": "Session identifier to resume in future turns",
+            "type": "string"
+          }
+        },
+        "required": [
+          "response",
+          "model",
+          "thread_id"
+        ],
+        "type": "object"
+      },
+      "CodexAuthorizationFlow": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "success",
+              "error",
+              "expired",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "user_code": {
+            "type": "string"
+          },
+          "verification_uri": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ConversationHistory": {
+        "properties": {
+          "history": {
+            "items": {
+              "properties": {
+                "created_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "message_count": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "updated_at",
+                "created_at",
+                "message_count"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "history"
+        ],
+        "type": "object"
+      },
+      "ConversationMessage": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "type": "object"
+      },
+      "ConversationThread": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationMessage"
+            },
+            "type": "array"
+          },
+          "skill_profile": {
+            "description": "Present on local conversations pinned to a reviewed skill profile",
+            "properties": {
+              "catalog_revision": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "catalog_revision"
+            ],
+            "type": "object"
+          },
+          "thread_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "thread_id",
+          "messages"
+        ],
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "client": {
+            "default": "client",
+            "description": "Client label: cli, web, mobile-android, mobile-ios.",
+            "type": "string"
+          },
+          "ttl_secs": {
+            "default": 86400,
+            "description": "Session lifetime in seconds (60..7776000).",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "LoginResponse": {
+        "properties": {
+          "client": {
+            "type": "string"
+          },
+          "employee_id": {
+            "description": "Present for a shared employee session",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paired": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string"
+          },
+          "ttl_secs": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paired",
+          "token",
+          "expires_at",
+          "ttl_secs",
+          "client"
+        ],
+        "type": "object"
+      },
+      "OpenAiApiCredentialRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "minLength": 1,
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "type": "object"
+      },
+      "OpenAiApiCredentialStatus": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "restart_required": {
+            "type": "boolean"
+          },
+          "selected": {
+            "description": "Whether OpenAI API-key authentication is the configured default provider",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "none",
+              "config",
+              "environment"
+            ],
+            "type": "string"
+          },
+          "stored": {
+            "description": "Whether an OpenAI credential is stored in Owly configuration and can be removed here",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "source",
+          "selected",
+          "stored"
+        ],
+        "type": "object"
+      },
+      "OpenAiApiCredentialVerification": {
+        "properties": {
+          "selected": {
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "none",
+              "config",
+              "environment"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_configured",
+              "verified",
+              "invalid_credential",
+              "insufficient_permissions",
+              "unavailable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "source",
+          "selected"
+        ],
+        "type": "object"
+      },
+      "OwnerCodeExchangeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "OwnerSessionResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "SessionResponse": {
+        "properties": {
+          "authenticated": {
+            "type": "boolean"
+          },
+          "client": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "employee_id": {
+            "description": "Present for a shared employee session",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ttl_secs": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "authenticated"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "ownerBearerAuth": {
+        "description": "Short-lived host-owner settings token issued through local owlyd control.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pairingCode": {
+        "in": "header",
+        "name": "X-Pairing-Code",
+        "type": "apiKey"
+      },
+      "sessionCookie": {
+        "in": "cookie",
+        "name": "owly_session",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Headless REST, WebSocket, and SSE API for the Owly autonomous agent runtime.",
+    "title": "Owly Gateway API",
+    "version": "0.6.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/_app/{path}": {
+      "get": {
+        "deprecated": true,
+        "operationId": "getRetiredUiAsset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Embedded UI asset is unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Report that the gateway no longer serves embedded UI assets"
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "loginGatewaySession",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description": "Session issued"
+          }
+        },
+        "security": [
+          {
+            "pairingCode": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Handshake login via X-Pairing-Code or Bearer token; returns scoped session token and Set-Cookie"
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logoutGatewaySession",
+        "responses": {
+          "200": {
+            "description": "Logged out"
+          }
+        },
+        "summary": "Revoke active session token and clear session cookie"
+      }
+    },
+    "/api/auth/owner/exchange": {
+      "post": {
+        "operationId": "exchangeHostOwnerCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerCodeExchangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerSessionResponse"
+                }
+              }
+            },
+            "description": "Owner settings session"
+          },
+          "401": {
+            "description": "Owner code is invalid, expired, or already exchanged"
+          }
+        },
+        "security": [],
+        "summary": "Exchange a local host-owner code for a short-lived settings token"
+      }
+    },
+    "/api/auth/owner/logout": {
+      "post": {
+        "operationId": "logoutHostOwnerSession",
+        "responses": {
+          "200": {
+            "description": "Owner settings session revoked"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Revoke a host-owner settings session"
+      }
+    },
+    "/api/auth/owner/session": {
+      "get": {
+        "operationId": "getHostOwnerSession",
+        "responses": {
+          "200": {
+            "description": "Owner settings session is active"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Check a short-lived host-owner settings session"
+      }
+    },
+    "/api/auth/session": {
+      "get": {
+        "operationId": "getGatewaySession",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description": "Session metadata"
+          }
+        },
+        "summary": "Inspect current authenticated session"
+      }
+    },
+    "/api/channels": {
+      "get": {
+        "operationId": "listMessagingChannels",
+        "responses": {
+          "200": {
+            "description": "List supported messaging channels and configuration status"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List supported messaging channels and configuration status"
+      }
+    },
+    "/api/chat": {
+      "post": {
+        "operationId": "sendChatMessage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            },
+            "description": "Agent response"
+          },
+          "400": {
+            "description": "Invalid chat request"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Session not found"
+          },
+          "409": {
+            "description": "The conversation’s pinned skill catalog is unavailable"
+          }
+        },
+        "summary": "Send a single-turn chat prompt to the agent"
+      }
+    },
+    "/api/cli-tools": {
+      "get": {
+        "operationId": "listCliTools",
+        "responses": {
+          "200": {
+            "description": "List discovered CLI executables"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List discovered CLI executables"
+      }
+    },
+    "/api/config": {
+      "get": {
+        "operationId": "getRuntimeConfiguration",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "content": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "const": "toml",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "format",
+                    "content"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sanitized TOML wrapped in JSON"
+          }
+        },
+        "summary": "Get sanitized runtime config"
+      },
+      "put": {
+        "operationId": "replaceRuntimeConfiguration",
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "description": "Complete TOML configuration",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "restart_required": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "const": "ok",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "restart_required"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Config saved"
+          },
+          "400": {
+            "description": "Invalid TOML or configuration"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Update runtime config"
+      }
+    },
+    "/api/cost": {
+      "get": {
+        "operationId": "getCostSummary",
+        "responses": {
+          "200": {
+            "description": "Cost JSON"
+          }
+        },
+        "summary": "Usage & cost summary"
+      }
+    },
+    "/api/cost/timeline": {
+      "get": {
+        "operationId": "getCostTimeline",
+        "responses": {
+          "200": {
+            "description": "Timeline JSON"
+          }
+        },
+        "summary": "Cost timeline series"
+      }
+    },
+    "/api/cron": {
+      "get": {
+        "operationId": "listScheduledJobs",
+        "responses": {
+          "200": {
+            "description": "Cron jobs"
+          }
+        },
+        "summary": "List scheduled jobs"
+      },
+      "post": {
+        "operationId": "createScheduledJob",
+        "responses": {
+          "200": {
+            "description": "Created"
+          }
+        },
+        "summary": "Create a scheduled job"
+      }
+    },
+    "/api/cron/{id}": {
+      "delete": {
+        "operationId": "deleteScheduledJob",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          }
+        },
+        "summary": "Delete a scheduled job"
+      }
+    },
+    "/api/doctor": {
+      "get": {
+        "operationId": "inspectDiagnostics",
+        "responses": {
+          "200": {
+            "description": "Diagnostic results and summary"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Run daemon diagnostics and report findings"
+      },
+      "post": {
+        "operationId": "runDiagnostics",
+        "responses": {
+          "200": {
+            "description": "Diagnostic results and summary"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Run daemon diagnostics and report findings"
+      }
+    },
+    "/api/events": {
+      "get": {
+        "operationId": "subscribeGatewayEvents",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "observability",
+            "schema": {
+              "enum": [
+                "on",
+                "off"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/event-stream"
+          },
+          "204": {
+            "description": "Observability stream disabled"
+          }
+        },
+        "summary": "Opt-in SSE observability stream (pass ?observability=off to suppress)"
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getComponentHealth",
+        "responses": {
+          "200": {
+            "description": "Get the runtime component health snapshot"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Get the runtime component health snapshot"
+      }
+    },
+    "/api/history": {
+      "get": {
+        "operationId": "listConversationHistory",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationHistory"
+                }
+              }
+            },
+            "description": "History list"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List recent conversation threads"
+      }
+    },
+    "/api/host/capabilities": {
+      "get": {
+        "operationId": "listHostCapabilities",
+        "responses": {
+          "200": {
+            "description": "List local host capabilities available on this daemon host"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List local host capabilities available on this daemon host"
+      }
+    },
+    "/api/logs": {
+      "get": {
+        "operationId": "getDaemonLogs",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read recent daemon logs"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Read recent daemon logs"
+      }
+    },
+    "/api/memory": {
+      "get": {
+        "operationId": "listMemoryEntries",
+        "responses": {
+          "200": {
+            "description": "Memory entries"
+          }
+        },
+        "summary": "List memory entries"
+      },
+      "post": {
+        "operationId": "storeMemoryEntry",
+        "responses": {
+          "200": {
+            "description": "Stored"
+          }
+        },
+        "summary": "Store a memory entry"
+      }
+    },
+    "/api/memory/{key}": {
+      "delete": {
+        "operationId": "deleteMemoryEntry",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          }
+        },
+        "summary": "Delete a memory entry by key"
+      }
+    },
+    "/api/models/catalog/reload": {
+      "post": {
+        "operationId": "reloadModelCatalog",
+        "responses": {
+          "200": {
+            "description": "Catalog reloaded"
+          },
+          "400": {
+            "description": "Invalid catalog; previous data retained"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Reload the daemon model catalog"
+      }
+    },
+    "/api/models/pricing": {
+      "get": {
+        "operationId": "getModelPricing",
+        "responses": {
+          "200": {
+            "description": "Get model and override price data"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Get model and override price data"
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "operationId": "getGatewayOpenApi",
+        "responses": {
+          "200": {
+            "description": "OpenAPI JSON"
+          }
+        },
+        "security": [],
+        "summary": "OpenAPI 3.1 specification document"
+      }
+    },
+    "/api/profiles": {
+      "get": {
+        "operationId": "listSkillProfiles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "profiles": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "platform": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "platform"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "profiles"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Skill profile catalog"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List reviewed skill profiles on the local daemon"
+      }
+    },
+    "/api/profiles/{profile_id}": {
+      "get": {
+        "operationId": "getSkillProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "platform": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "platform"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "catalog_revision": {
+                          "type": "string"
+                        },
+                        "domains": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "example": {
+                          "type": "string"
+                        },
+                        "host_supported": {
+                          "type": "boolean"
+                        },
+                        "inventory_count": {
+                          "description": "Skills indexed in the source domains, including candidates awaiting review",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "skills": {
+                          "items": {
+                            "properties": {
+                              "guidance": {
+                                "description": "Inline reviewed guidance for a portable domain skill",
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "optional": {
+                                "type": "boolean"
+                              },
+                              "status": {
+                                "enum": [
+                                  "ready",
+                                  "missing",
+                                  "invalid",
+                                  "changed",
+                                  "app_missing"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "source_revision": {
+                          "description": "Pinned Claude-Skills source commit",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "catalog_revision",
+                        "host_supported",
+                        "ready",
+                        "skills"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Read-only skill scope and pinned catalog revision"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Unknown profile"
+          },
+          "500": {
+            "description": "Profile preview failed"
+          }
+        },
+        "summary": "Preview a profile and its reviewed skill scope"
+      }
+    },
+    "/api/profiles/{profile_id}/conversations": {
+      "post": {
+        "operationId": "startSkillProfileConversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "catalog_revision": {
+                      "type": "string"
+                    },
+                    "profile_id": {
+                      "type": "string"
+                    },
+                    "thread_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "thread_id",
+                    "profile_id",
+                    "catalog_revision"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "New thread ID and profile revision"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Unknown profile"
+          },
+          "409": {
+            "description": "The reviewed packages are missing, changed, or unavailable on this platform"
+          },
+          "500": {
+            "description": "Unable to persist the conversation pin"
+          }
+        },
+        "summary": "Reserve a new local conversation pinned to the reviewed profile revision"
+      }
+    },
+    "/api/providers": {
+      "get": {
+        "operationId": "listInferenceProviders",
+        "responses": {
+          "200": {
+            "description": "List approved inference providers, status and setup capabilities"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List approved inference providers, status and setup capabilities"
+      }
+    },
+    "/api/providers/openai-api/credential": {
+      "delete": {
+        "operationId": "deleteOpenAiApiCredential",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAiApiCredentialStatus"
+                }
+              }
+            },
+            "description": "Stored credential removed; environment credentials may remain"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Remove the OpenAI API key stored in Owly configuration"
+      },
+      "get": {
+        "operationId": "getOpenAiApiCredentialStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAiApiCredentialStatus"
+                }
+              }
+            },
+            "description": "Credential presence and source"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Read OpenAI API credential source without returning the key"
+      },
+      "put": {
+        "operationId": "saveOpenAiApiCredential",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenAiApiCredentialRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAiApiCredentialStatus"
+                }
+              }
+            },
+            "description": "Credential saved; the key is never returned"
+          },
+          "400": {
+            "description": "An API key is required"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Save an OpenAI API key without changing provider selection"
+      }
+    },
+    "/api/providers/openai-api/credential/verify": {
+      "post": {
+        "operationId": "verifyOpenAiApiCredential",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAiApiCredentialVerification"
+                }
+              }
+            },
+            "description": "Credential verification state"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Verify the configured OpenAI API key using the non-inference models endpoint"
+      }
+    },
+    "/api/providers/openai-codex/model": {
+      "post": {
+        "operationId": "selectCodexModel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  },
+                  "use_as_default": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "model"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Model selection saved"
+          },
+          "400": {
+            "description": "Invalid selection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Apply an authorized Codex model selection"
+      }
+    },
+    "/api/providers/openai-codex/models": {
+      "get": {
+        "operationId": "listCodexModels",
+        "responses": {
+          "200": {
+            "description": "Models and selection state"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "List available Codex models and recommendation source"
+      }
+    },
+    "/api/providers/openai-codex/oauth": {
+      "post": {
+        "operationId": "startCodexAuthorization",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodexAuthorizationFlow"
+                }
+              }
+            },
+            "description": "Authorization details"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Authorization setup unavailable"
+          },
+          "502": {
+            "description": "Provider authorization endpoint failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Start Codex device authorization"
+      }
+    },
+    "/api/providers/openai-codex/oauth/{id}": {
+      "delete": {
+        "operationId": "cancelCodexAuthorization",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodexAuthorizationFlow"
+                }
+              }
+            },
+            "description": "Authorization progress"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Authorization unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Cancel Codex authorization"
+      },
+      "get": {
+        "operationId": "getCodexAuthorization",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodexAuthorizationFlow"
+                }
+              }
+            },
+            "description": "Authorization progress"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Authorization unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Inspect Codex authorization"
+      }
+    },
+    "/api/session/{thread_id}": {
+      "get": {
+        "operationId": "getConversationThread",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationThread"
+                }
+              }
+            },
+            "description": "Thread messages"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Session not found"
+          }
+        },
+        "summary": "Fetch messages for a specific thread"
+      }
+    },
+    "/api/settings/memory": {
+      "get": {
+        "operationId": "getMemorySettings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "backend_options": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "configured_backend": {
+                      "type": "string"
+                    },
+                    "restart_required": {
+                      "type": "boolean"
+                    },
+                    "revision": {
+                      "description": "Revision of the stored backend selection",
+                      "type": "string"
+                    },
+                    "running_backend": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "configured_backend",
+                    "running_backend",
+                    "backend_options",
+                    "revision",
+                    "restart_required"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Memory settings"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "description": "Configuration is unavailable"
+          }
+        },
+        "summary": "Read the local daemon’s Memory backend settings"
+      },
+      "patch": {
+        "operationId": "updateMemorySettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "backend": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "backend"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "backend_options": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "configured_backend": {
+                      "type": "string"
+                    },
+                    "restart_required": {
+                      "type": "boolean"
+                    },
+                    "revision": {
+                      "description": "Revision of the stored backend selection",
+                      "type": "string"
+                    },
+                    "running_backend": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "configured_backend",
+                    "running_backend",
+                    "backend_options",
+                    "revision",
+                    "restart_required"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Saved Memory settings"
+          },
+          "400": {
+            "description": "Backend choice is unavailable"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "description": "Configuration changed since read"
+          },
+          "415": {
+            "description": "Expected application/json"
+          },
+          "422": {
+            "description": "Invalid Memory settings request"
+          },
+          "500": {
+            "description": "Configuration could not be saved"
+          }
+        },
+        "summary": "Update the stored Memory backend with a revision check"
+      }
+    },
+    "/api/skills": {
+      "get": {
+        "operationId": "listSkills",
+        "responses": {
+          "200": {
+            "description": "List skills discoverable in the current runtime workspace"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List skills discoverable in the current runtime workspace"
+      }
+    },
+    "/api/skills/catalog/reindex": {
+      "post": {
+        "operationId": "reindexSkillCatalog",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "catalog_dir": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ecosystem": {
+                    "default": "alirezarezvani",
+                    "type": "string"
+                  },
+                  "embedding_base_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "embedding_dims": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "embedding_model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "license": {
+                    "default": "MIT",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Catalog indexing statistics"
+          },
+          "400": {
+            "description": "Catalog directory not found"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Index a SKILL.md catalog directory into embedded SQLite FTS5 + optional MRL vector embeddings"
+      }
+    },
+    "/api/status": {
+      "get": {
+        "operationId": "getGatewayStatus",
+        "responses": {
+          "200": {
+            "description": "Status JSON"
+          }
+        },
+        "summary": "Runtime & provider status"
+      }
+    },
+    "/api/tools": {
+      "get": {
+        "operationId": "listAgentTools",
+        "responses": {
+          "200": {
+            "description": "List tool names and parameter schemas"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List tool names and parameter schemas"
+      }
+    },
+    "/api/triage": {
+      "post": {
+        "operationId": "triagePrompt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "disabled_cut_ids": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "preferred_focus": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "prompt": {
+                    "type": "string"
+                  },
+                  "role_mode": {
+                    "default": "any",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "prompt"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Structured triage decision and suggested execution chain (owly.handoff.batch.v1)"
+          },
+          "400": {
+            "description": "Empty or invalid prompt"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Run 3-tier prompt triage, smart role selection, verbatim partial omission, and chain planning"
+      }
+    },
+    "/api/work-product": {
+      "post": {
+        "operationId": "buildWorkProductManifest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "steps": {
+                    "items": {
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "steps"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic Work Product manifest and activity changelog"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Deterministically compile an owly.work_product.v1 delivery packet and changelog from observed step events"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getGatewayHealth",
+        "responses": {
+          "200": {
+            "description": "Gateway health status"
+          }
+        },
+        "security": [],
+        "summary": "Liveness & pairing status"
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "getPrometheusMetrics",
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Prometheus exposition"
+          }
+        },
+        "security": [],
+        "summary": "Fetch Prometheus metrics"
+      }
+    },
+    "/pair": {
+      "post": {
+        "operationId": "pairLegacyDevice",
+        "responses": {
+          "200": {
+            "description": "Paired token returned"
+          },
+          "403": {
+            "description": "Invalid pairing code"
+          }
+        },
+        "security": [
+          {
+            "pairingCode": []
+          }
+        ],
+        "summary": "Exchange one-time 6-digit pairing code for a persistent bearer token"
+      }
+    },
+    "/webhook": {
+      "post": {
+        "operationId": "sendWebhookMessage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook response"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send a gateway webhook message"
+      }
+    },
+    "/ws/chat": {
+      "get": {
+        "operationId": "connectChatStream",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching Protocols to WebSocket"
+          }
+        },
+        "summary": "WebSocket bidirectional chat stream (auth via ?token=, Bearer header, or session cookie)"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "sessionCookie": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Local default gateway",
+      "url": "http://127.0.0.1:42617"
+    }
+  ]
+}

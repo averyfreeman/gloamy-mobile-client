@@ -1,0 +1,1005 @@
+{
+  "components": {
+    "responses": {
+      "Unauthorized": {
+        "description": "Authentication required"
+      }
+    },
+    "schemas": {
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "session_id": {
+            "description": "Resume a conversation session",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "thread_id": {
+            "deprecated": true,
+            "description": "Alias for session_id",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "ChatResponse": {
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "response": {
+            "type": "string"
+          },
+          "thread_id": {
+            "description": "Session identifier to resume in future turns",
+            "type": "string"
+          }
+        },
+        "required": [
+          "response",
+          "model",
+          "thread_id"
+        ],
+        "type": "object"
+      },
+      "CodexAuthorizationFlow": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "success",
+              "error",
+              "expired",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "user_code": {
+            "type": "string"
+          },
+          "verification_uri": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ConversationHistory": {
+        "properties": {
+          "history": {
+            "items": {
+              "properties": {
+                "created_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "message_count": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "updated_at",
+                "created_at",
+                "message_count"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "history"
+        ],
+        "type": "object"
+      },
+      "ConversationMessage": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "type": "object"
+      },
+      "ConversationThread": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationMessage"
+            },
+            "type": "array"
+          },
+          "skill_profile": {
+            "description": "Present on local conversations pinned to a reviewed skill profile",
+            "properties": {
+              "catalog_revision": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "catalog_revision"
+            ],
+            "type": "object"
+          },
+          "thread_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "thread_id",
+          "messages"
+        ],
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "client": {
+            "default": "client",
+            "description": "Client label: cli, web, mobile-android, mobile-ios.",
+            "type": "string"
+          },
+          "ttl_secs": {
+            "default": 86400,
+            "description": "Session lifetime in seconds (60..7776000).",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "LoginResponse": {
+        "properties": {
+          "client": {
+            "type": "string"
+          },
+          "employee_id": {
+            "description": "Present for a shared employee session",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paired": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string"
+          },
+          "ttl_secs": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paired",
+          "token",
+          "expires_at",
+          "ttl_secs",
+          "client",
+          "employee_id"
+        ],
+        "type": "object"
+      },
+      "OpenAiApiCredentialRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "minLength": 1,
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "type": "object"
+      },
+      "OpenAiApiCredentialStatus": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "restart_required": {
+            "type": "boolean"
+          },
+          "selected": {
+            "description": "Whether OpenAI API-key authentication is the configured default provider",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "none",
+              "config",
+              "environment"
+            ],
+            "type": "string"
+          },
+          "stored": {
+            "description": "Whether an OpenAI credential is stored in Owly configuration and can be removed here",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "source",
+          "selected",
+          "stored"
+        ],
+        "type": "object"
+      },
+      "OpenAiApiCredentialVerification": {
+        "properties": {
+          "selected": {
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "none",
+              "config",
+              "environment"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_configured",
+              "verified",
+              "invalid_credential",
+              "insufficient_permissions",
+              "unavailable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "source",
+          "selected"
+        ],
+        "type": "object"
+      },
+      "OwnerCodeExchangeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "OwnerSessionResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "SessionResponse": {
+        "properties": {
+          "authenticated": {
+            "type": "boolean"
+          },
+          "client": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "employee_id": {
+            "description": "Present for a shared employee session",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ttl_secs": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "authenticated",
+          "employee_id"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "ownerBearerAuth": {
+        "description": "Short-lived host-owner settings token issued through local owlyd control.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pairingCode": {
+        "in": "header",
+        "name": "X-Pairing-Code",
+        "type": "apiKey"
+      },
+      "sessionCookie": {
+        "in": "cookie",
+        "name": "owly_session",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Headless REST, WebSocket, and SSE API for the Owly autonomous agent runtime.",
+    "title": "Owly Gateway API",
+    "version": "0.6.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "operationId": "loginGatewaySession",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description": "Session issued"
+          }
+        },
+        "security": [
+          {
+            "pairingCode": []
+          }
+        ],
+        "summary": "Redeem a host-issued employee invitation"
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logoutGatewaySession",
+        "responses": {
+          "200": {
+            "description": "Logged out"
+          }
+        },
+        "summary": "Revoke active session token and clear session cookie"
+      }
+    },
+    "/api/auth/owner/exchange": {
+      "post": {
+        "operationId": "exchangeHostOwnerCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerCodeExchangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerSessionResponse"
+                }
+              }
+            },
+            "description": "Owner settings session"
+          },
+          "401": {
+            "description": "Owner code is invalid, expired, or already exchanged"
+          }
+        },
+        "security": [],
+        "summary": "Exchange a local host-owner code for a short-lived settings token"
+      }
+    },
+    "/api/auth/owner/logout": {
+      "post": {
+        "operationId": "logoutHostOwnerSession",
+        "responses": {
+          "200": {
+            "description": "Owner settings session revoked"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Revoke a host-owner settings session"
+      }
+    },
+    "/api/auth/owner/session": {
+      "get": {
+        "operationId": "getHostOwnerSession",
+        "responses": {
+          "200": {
+            "description": "Owner settings session is active"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Check a short-lived host-owner settings session"
+      }
+    },
+    "/api/auth/session": {
+      "get": {
+        "operationId": "getGatewaySession",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description": "Session metadata"
+          }
+        },
+        "summary": "Inspect current authenticated session"
+      }
+    },
+    "/api/chat": {
+      "post": {
+        "operationId": "sendChatMessage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            },
+            "description": "Agent response"
+          },
+          "400": {
+            "description": "Invalid chat request"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Session not found"
+          },
+          "409": {
+            "description": "A turn is already running on this thread"
+          },
+          "429": {
+            "description": "Employee chat quota exceeded"
+          },
+          "502": {
+            "description": "Model request failed"
+          },
+          "503": {
+            "description": "Host's model provider is unavailable"
+          },
+          "504": {
+            "description": "Model request timed out"
+          }
+        },
+        "summary": "Send a text-only turn in an employee-owned conversation"
+      }
+    },
+    "/api/history": {
+      "get": {
+        "operationId": "listConversationHistory",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationHistory"
+                }
+              }
+            },
+            "description": "History list"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List the paired employee's conversations"
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "operationId": "getGatewayOpenApi",
+        "responses": {
+          "200": {
+            "description": "OpenAPI JSON"
+          }
+        },
+        "security": [],
+        "summary": "OpenAPI 3.1 specification document"
+      }
+    },
+    "/api/providers": {
+      "get": {
+        "operationId": "listInferenceProviders",
+        "responses": {
+          "200": {
+            "description": "List approved inference providers, status and setup capabilities"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "List approved inference providers, status and setup capabilities"
+      }
+    },
+    "/api/providers/openai-api/credential": {
+      "delete": {
+        "operationId": "deleteOpenAiApiCredential",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAiApiCredentialStatus"
+                }
+              }
+            },
+            "description": "Stored credential removed; environment credentials may remain"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Remove the OpenAI API key stored in Owly configuration"
+      },
+      "get": {
+        "operationId": "getOpenAiApiCredentialStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAiApiCredentialStatus"
+                }
+              }
+            },
+            "description": "Credential presence and source"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Read OpenAI API credential source without returning the key"
+      },
+      "put": {
+        "operationId": "saveOpenAiApiCredential",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenAiApiCredentialRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAiApiCredentialStatus"
+                }
+              }
+            },
+            "description": "Credential saved; the key is never returned"
+          },
+          "400": {
+            "description": "An API key is required"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Save an OpenAI API key without changing provider selection"
+      }
+    },
+    "/api/providers/openai-api/credential/verify": {
+      "post": {
+        "operationId": "verifyOpenAiApiCredential",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAiApiCredentialVerification"
+                }
+              }
+            },
+            "description": "Credential verification state"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Verify the configured OpenAI API key using the non-inference models endpoint"
+      }
+    },
+    "/api/providers/openai-codex/model": {
+      "post": {
+        "operationId": "selectCodexModel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  },
+                  "use_as_default": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "model"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Model selection saved"
+          },
+          "400": {
+            "description": "Invalid selection"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Apply an authorized Codex model selection"
+      }
+    },
+    "/api/providers/openai-codex/models": {
+      "get": {
+        "operationId": "listCodexModels",
+        "responses": {
+          "200": {
+            "description": "Models and selection state"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "List available Codex models and recommendation source"
+      }
+    },
+    "/api/providers/openai-codex/oauth": {
+      "post": {
+        "operationId": "startCodexAuthorization",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodexAuthorizationFlow"
+                }
+              }
+            },
+            "description": "Authorization details"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Authorization setup unavailable"
+          },
+          "502": {
+            "description": "Provider authorization endpoint failed"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Start Codex device authorization"
+      }
+    },
+    "/api/providers/openai-codex/oauth/{id}": {
+      "delete": {
+        "operationId": "cancelCodexAuthorization",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodexAuthorizationFlow"
+                }
+              }
+            },
+            "description": "Authorization progress"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Authorization unavailable"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Cancel Codex authorization"
+      },
+      "get": {
+        "operationId": "getCodexAuthorization",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodexAuthorizationFlow"
+                }
+              }
+            },
+            "description": "Authorization progress"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Authorization unavailable"
+          }
+        },
+        "security": [
+          {
+            "ownerBearerAuth": []
+          }
+        ],
+        "summary": "Inspect Codex authorization"
+      }
+    },
+    "/api/session/{thread_id}": {
+      "get": {
+        "operationId": "getConversationThread",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationThread"
+                }
+              }
+            },
+            "description": "Thread messages"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Session not found"
+          }
+        },
+        "summary": "Read a conversation owned by the paired employee"
+      }
+    },
+    "/api/status": {
+      "get": {
+        "operationId": "getGatewayStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description": "Session metadata"
+          }
+        },
+        "summary": "Inspect authentication on the shared gateway"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getGatewayHealth",
+        "responses": {
+          "200": {
+            "description": "Gateway health status"
+          }
+        },
+        "security": [],
+        "summary": "Liveness & pairing status"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "sessionCookie": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Local default gateway",
+      "url": "http://127.0.0.1:42617"
+    }
+  ]
+}

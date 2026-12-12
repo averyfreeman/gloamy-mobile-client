@@ -1,95 +1,97 @@
-# Owly Mobile Client — OpenAPI Roadmap & Parity Spec (`docs/openapi.json`)
+# Owly Android — OpenAPI roadmap and transport contract
 
-- **Spec File:** [`docs/openapi.json`](./openapi.json)
-- **Pinned Contract Baseline:** [`contracts/openapi.json`](../contracts/openapi.json)
-- **Current Parity:** **0 / 22** implemented (greenfield roadmap across Android + iOS in lockstep)
+- **Backend baseline:** v0.6.0 at `b3ecb39b01dc104cb002c3781084479edf2a83e6`
+- **Spec file:** [`openapi.json`](./openapi.json)
+- **Pinned snapshot:** [`../contracts/openapi.json`](../contracts/openapi.json)
+- **Lock metadata:** [`../contracts/contract.lock.json`](../contracts/contract.lock.json)
+- **Deterministic tooling:** [`../scripts/contracts.py`](../scripts/contracts.py)
+- **Scope:** standalone Android execution; iOS parity is optional follow-up
 
-## Mobile-Perspective Relationship Diagram
+The checked-in runtime profiles are
+[`openapi-local.json`](../contracts/fixtures/v0.6.0/http/openapi-local.json)
+(49 paths) and
+[`openapi-shared.json`](../contracts/fixtures/v0.6.0/http/openapi-shared.json)
+(19 paths).
 
-Dashed arrows (`-.->`) indicate endpoints that remain to be implemented across `android/` and `ios/` in milestones **M1–M5**.
+The snapshot is copied from the pinned backend Git object. Do not copy from a
+backend working tree at an arbitrary branch. Run:
 
-```mermaid
-flowchart LR
-    M1["M1: Auth & Health\nLoginScreen / LoginView"]
-    M2["M2: Streaming Chat\nChatViewModel (/ws/chat)"]
-    M3["M3: History & Threads\nHistoryScreen / HistoryView"]
-    M4["M4: Status, Cost & Memory\nStatus & Memory Screens"]
-    M5["M5: Cron & Config\nCron & Settings Screens"]
-
-    EP_M1["POST /api/auth/login, logout\nGET /api/auth/session, /health, POST /pair"]
-    EP_M2["GET /ws/chat, POST /api/chat"]
-    EP_M3["GET /api/history, GET /api/session/&#123;thread_id&#125;"]
-    EP_M4["/api/status, /api/cost*, /api/memory*"]
-    EP_M5["/api/cron*, /api/config"]
-
-    D["owly-backend Daemon\n(HTTPS / WSS via Tailscale or TLS proxy)"]
-
-    M1 -.->|"planned"| EP_M1
-    M2 -.->|"planned"| EP_M2
-    M3 -.->|"planned"| EP_M3
-    M4 -.->|"planned"| EP_M4
-    M5 -.->|"planned"| EP_M5
-
-    EP_M1 --> D
-    EP_M2 --> D
-    EP_M3 --> D
-    EP_M4 --> D
-    EP_M5 --> D
+```sh
+python3 scripts/contracts.py check --backend ../owly-backend
 ```
 
-## Milestone Implementation Roadmap
+Use `refresh` only when intentionally adopting the pinned backend artifact:
 
-| Endpoint | Milestone | Android (`android/`) | iOS (`ios/`) |
-| :--- | :--- | :--- | :--- |
-| `POST /api/auth/login` | `M1` | missing | missing |
-| `POST /api/auth/logout` | `M1` | missing | missing |
-| `GET /api/auth/session` | `M1` | missing | missing |
-| `POST /api/chat` | `M2` | missing | missing |
-| `GET /api/config` | `M5` | missing | missing |
-| `PUT /api/config` | `M5` | missing | missing |
-| `GET /api/cost` | `M4` | missing | missing |
-| `GET /api/cost/timeline` | `M4` | missing | missing |
-| `GET /api/cron` | `M5` | missing | missing |
-| `POST /api/cron` | `M5` | missing | missing |
-| `DELETE /api/cron/{id}` | `M5` | missing | missing |
-| `GET /api/events` | `M2-diag` | missing | missing |
-| `GET /api/history` | `M3` | missing | missing |
-| `GET /api/memory` | `M4` | missing | missing |
-| `POST /api/memory` | `M4` | missing | missing |
-| `DELETE /api/memory/{key}` | `M4` | missing | missing |
-| `GET /api/openapi.json` | `tooling` | missing | missing |
-| `GET /api/session/{thread_id}` | `M3` | missing | missing |
-| `GET /api/status` | `M4` | missing | missing |
-| `GET /health` | `M1` | missing | missing |
-| `POST /pair` | `M1` | missing | missing |
-| `GET /ws/chat` | `M2` | missing | missing |
+```sh
+python3 scripts/contracts.py refresh --backend ../owly-backend
+```
 
-## M6: Host-owned OpenAI settings
+## Endpoint roadmap
 
-The mobile repository currently has no Android or iOS application source, so these owner-scoped routes are a contract and implementation target. Backend and shared web support them; native clients must implement matching behavior on both platforms before M6 is complete.
-
-Mobile is a remote `owlyd` interface and does not access the daemon's local Unix socket. The host owner runs `owlyd owner-code` on the daemon host and provides the one-time code through the mobile settings screen. The app exchanges it over HTTPS and keeps the resulting owner token in process memory only; do not store it in Keystore or Keychain beside the employee session.
-
-| Endpoint | Mobile status | Required mobile behavior |
+| Endpoint or route family | Android stage | Android behavior |
 | :--- | :--- | :--- |
-| `POST /api/auth/owner/exchange` | planned | Exchange a host-issued code and keep the owner token in memory only. |
-| `GET /api/auth/owner/session` | planned | Validate the volatile owner token when opening provider settings. |
-| `POST /api/auth/owner/logout` | planned | Revoke the token when leaving provider settings. |
-| `GET /api/integrations/openai-api/credential` | planned | Show configured source, whether API-key auth is selected, and whether a stored key can be removed, without displaying key material. |
-| `PUT /api/integrations/openai-api/credential` | planned | Send a key from a secure native field; never persist it on the mobile device. |
-| `DELETE /api/integrations/openai-api/credential` | planned | Remove the config-stored key; explain that environment keys are managed on the host. |
-| `POST /api/integrations/openai-api/credential/verify` | planned | Explicitly verify using OpenAI's models endpoint without sending an inference request; show invalid credential, insufficient permissions, and network/service failure separately. |
-| `POST /api/integrations/openai-codex/oauth` | planned | Start browser-based ChatGPT verification and display the user code. |
-| `GET`, `DELETE /api/integrations/openai-codex/oauth/{id}` | planned | Poll or cancel the authorization flow. |
-| `GET /api/integrations/openai-codex/models` | planned | Show available models and selected-model state. |
-| `POST /api/integrations/openai-codex/model` | planned | Apply a model after successful sign-in. |
+| `POST /api/auth/login` | M1 | Pair with `X-Pairing-Code`; request `mobile-android` and a 30-day TTL. |
+| `POST /api/auth/logout` | M1 | Revoke the employee session and clear secure local state. |
+| `GET /api/auth/session` | M1 | Validate the saved bearer token on launch and foreground. |
+| `GET /health`, `GET /api/health`, `GET /api/status` | M1 | Detect local vs shared gateway and show connection/health state. |
+| `POST /api/chat` | M2/shared | Complete HTTP turns; accept optional `session_id`. |
+| `GET /ws/chat` | M2/local | Complete-only WebSocket: one `done` event for a successful turn. |
+| `GET /api/history` | M3/shared | List employee-owned saved threads. |
+| `GET /api/session/{thread_id}` | M3/shared | Load the selected employee-owned thread. |
+| `GET /api/providers` | M4 | List actual provider IDs and setup capabilities. |
+| `/api/providers/openai-api/*` | M4 | Owner-authorized key status, set, remove, and non-inference verification. |
+| `/api/providers/openai-codex/*` | M4 | Owner-authorized device OAuth, model list, and model selection. |
+| `GET /api/cost*`, `/api/memory*` | M5 | Read/update local gateway operational state. |
+| `/api/cron*`, `/api/config` | M5 | Manage scheduled jobs and sanitized runtime configuration. |
+| `GET /api/openapi.json` | tooling | Check compatibility before using a route. |
+| `GET /api/events` | diagnostics | Opt-in SSE only; not the Android chat transport. |
 
-API-key setup and ChatGPT sign-in are distinct auth methods. Keep credential source, verification state, and provider/model selection separate. Both clients must use TLS and match loading, success, expiry, denial, cancellation, and retry behavior. Codex App Server orchestration remains deferred.
+The v0.6.0 snapshot also includes backend routes for skills catalog reindex,
+triage, and work-product generation. They are intentionally not Android Ticket
+01 features; their presence is preserved by contract refresh/check.
 
-## Memory settings
+## Transport matrix
 
-The Memory settings operations apply to the local gateway. They are outside the current shared mobile session contract.
+| Gateway mode | Chat path | Completion and persistence |
+| :--- | :--- | :--- |
+| Local daemon | WebSocket `/ws/chat` | Send `{"type":"message","content":"..."}`. The v0.6.0 handler calls `chat_with_history` and emits `{"type":"done","full_response":"..."}`. It does not emit provider token chunks or tool events. |
+| Shared gateway | HTTP `/api/chat` | A successful JSON response includes `response`, `model`, and `thread_id`; reload it through `/api/history` and `/api/session/{thread_id}`. Threads are employee-scoped and durable across paired devices. |
 
-## Office skill profiles
+The local WebSocket fixture is
+[`local-complete-only.json`](../contracts/fixtures/v0.6.0/ws/local-complete-only.json).
+The shared saved-thread sequence is
+[`shared-saved-thread.json`](../contracts/fixtures/v0.6.0/http/shared-saved-thread.json).
 
-The macOS office profile pilot is a local gateway feature. Shared employee profile assignment and native mobile UI remain future work.
+### Separate backend true-streaming gate
+
+`chunk`, `tool_call`, and `tool_result` are not valid local v0.6.0 success
+events. A future backend that truly streams provider output must be enabled by
+the explicit `backend_true_streaming` capability gate, receive a new contract
+version, and add a new fixture. The disabled illustrative record is
+[`backend-streaming-gated.json`](../contracts/fixtures/v0.6.0/ws/backend-streaming-gated.json);
+it is not a live protocol fixture.
+
+## Provider surface
+
+The canonical provider namespace is `/api/providers`, not the retired
+`/api/integrations` namespace. The v0.6.0 list contains these IDs:
+
+- `openai-api` — API-key authentication
+- `openai-codex` — ChatGPT OAuth device-code authentication
+- `anthropic` — Anthropic API
+- `gemini` — Google AI API
+- `compatible` — custom OpenAI-compatible endpoint
+
+`/api/providers` reports `id`, `name`, `description`, `status`, `connected`,
+and, when applicable, `setup_capability`. It never returns API key material.
+The sanitized live response is captured in
+[`providers.json`](../contracts/fixtures/v0.6.0/http/providers.json).
+
+## M6: host-owned OpenAI settings
+
+Provider credential changes and Codex model selection require a short-lived
+host-owner token obtained through `POST /api/auth/owner/exchange`. Keep this
+token in Android process memory only. Revoke it with
+`POST /api/auth/owner/logout` when leaving settings, and clear it on 401,
+process restart, or expiry. API-key authentication and ChatGPT sign-in remain
+distinct choices; Codex App Server orchestration is out of scope.
