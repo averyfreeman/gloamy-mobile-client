@@ -30,7 +30,7 @@
 
 **Files:**
 - Modify: `HANDOFF.md`, `contracts/openapi.json`, `docs/openapi.json`, `docs/OPENAPI.md`
-- Create: `scripts/refresh-contracts.py`, `specs/001-android-client/spec.md`
+- Create: `scripts/contracts.py`, `specs/001-android-client/spec.md`
 
 **Interfaces:**
 - Consumes: backend `GET /api/openapi.json` and pinned gateway revision.
@@ -62,12 +62,12 @@
 **Blocked by:** Tasks 1 and 2
 
 **Files:**
-- Create: `android/app/src/main/java/com/owly/mobile/auth/`, `android/app/src/main/java/com/owly/mobile/transport/`, `android/app/src/main/java/com/owly/mobile/ui/connect/`
+- Create: `Gateway.kt`, `SessionStore.kt`, and the connection UI in `MainActivity.kt`
 - Test: auth repository, Keystore store, compatibility checker, and Compose connect tests
 
 **Interfaces:**
-- Consumes: `SessionStore`, `GatewayContract`, and `GatewayClient` interfaces from Task 2.
-- Produces: `SessionRepository.pair`, `validate`, and `logout` plus `ConnectViewModel` state.
+- Consumes: `SessionStore` and the v0.6.0 gateway profiles.
+- Produces: `Gateway` sessions and the connection state in `OwlyViewModel`.
 
 - [ ] Pair local and shared fixtures, restore after process death, and sign out.
 - [ ] Preserve saved state on offline, incompatible, and unverifiable gateways.
@@ -78,12 +78,12 @@
 **Blocked by:** Task 3
 
 **Files:**
-- Create: `android/app/src/main/java/com/owly/mobile/chat/`, `android/app/src/main/java/com/owly/mobile/ui/chat/`
+- Create: chat transport in `Gateway.kt` and chat state and screen
 - Test: WebSocket completed reply, shared HTTP thread turn, reducer, and Compose chat tests
 
 **Interfaces:**
-- Consumes: authenticated `GatewayClient` and `SessionRepository`.
-- Produces: `ChatRepository.send`, `ChatEvent`, and `ChatViewModel` state reducer.
+- Consumes: authenticated `Gateway` and connection state.
+- Produces: `OwlyViewModel.send` and the `ChatTurn` reducer.
 
 - [ ] Render completed local WebSocket replies and shared HTTP replies in one surface.
 - [ ] Preserve thread IDs for HTTP history and clearly mark local unsaved turns.
@@ -94,7 +94,7 @@
 **Blocked by:** Task 4
 
 **Files:**
-- Modify: `.github/workflows/android.yml`, `scripts/release-apk.sh`, `CHANGELOG.md`
+- Modify: `.github/workflows/android.yml`, `scripts/release-apk.sh`, `scripts/smoke-release-flow.py`
 - Test: release smoke and artifact verification
 
 **Interfaces:**
@@ -109,7 +109,7 @@
 **Blocked by:** Task 1
 
 **Files:**
-- Create: `contracts/ws-chat-fixtures/`, `specs/001-android-client/streaming-backend-ticket.md`
+- Create: versioned WebSocket fixtures under `contracts/fixtures/`
 - Modify: backend in its own linked change, then update mobile snapshots
 
 **Interfaces:**
@@ -125,12 +125,12 @@
 **Blocked by:** Tasks 4 and 6
 
 **Files:**
-- Modify: `android/app/src/main/java/com/owly/mobile/chat/`, `contracts/ws-chat-fixtures/`
+- Modify: `Gateway.kt`, `OwlyViewModel.kt`, and the versioned WebSocket fixtures
 - Test: ordered frame reducer and real-gateway streaming smoke
 
 **Interfaces:**
 - Consumes: Task 6 frame contract.
-- Produces: streaming-aware `ChatEvent` reducer and tool-progress UI.
+- Produces: streaming-aware `ChatTurn` reducer and tool-progress UI.
 
 - [ ] Show incremental text, tool pills, terminal reconciliation, and recoverable errors.
 - [ ] Reject malformed/out-of-order terminal frames safely.
@@ -140,7 +140,7 @@
 **Blocked by:** Task 4
 
 **Files:**
-- Create: `android/app/src/main/java/com/owly/mobile/history/`, `android/app/src/main/java/com/owly/mobile/ui/history/`
+- Create: history state in `OwlyViewModel.kt` and the history screen in `MainActivity.kt`
 - Test: history isolation, thread detail, resume, and unavailable-route behavior
 
 - [ ] List and open history entries and resume supported HTTP threads.
@@ -151,7 +151,7 @@
 **Blocked by:** Task 3
 
 **Files:**
-- Create: `android/app/src/main/java/com/owly/mobile/operations/`, `android/app/src/main/java/com/owly/mobile/ui/operations/`
+- Create: status, cost, and memory screens in `GatewaySettings.kt`
 - Test: DTOs, capability gating, and screen states
 
 - [ ] Show status, cost, optional timeline, memory list/add/delete.
@@ -162,7 +162,7 @@
 **Blocked by:** Task 3
 
 **Files:**
-- Create: `android/app/src/main/java/com/owly/mobile/settings/`, `android/app/src/main/java/com/owly/mobile/ui/settings/`
+- Create: schedule and configuration screens in `GatewaySettings.kt`
 - Test: schedule validation/deletion and sanitized config rendering
 
 - [ ] List, create, and delete supported schedules.
@@ -173,7 +173,7 @@
 **Blocked by:** Task 3
 
 **Files:**
-- Create: `android/app/src/main/java/com/owly/mobile/owner/`, `android/app/src/main/java/com/owly/mobile/ui/owner/`
+- Create: `OwnerSettings.kt`
 - Test: owner lifecycle, credential states, OAuth poll/cancel, model selection, and secret redaction
 
 - [ ] Exchange and revoke owner sessions, keeping the token in memory only.
