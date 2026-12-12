@@ -73,6 +73,10 @@ class ConversationTest {
             waitFor("Send")
             compose.onNodeWithText("Settings").performClick()
             waitFor("Sign out")
+            compose.onNodeWithText("Status and cost").performClick()
+            waitFor("Authenticated · true")
+            compose.onNodeWithText("Settings").performClick()
+            waitFor("Sign out")
             compose.onNodeWithText("Sign out").performClick()
             waitFor("Pair")
             assertTrue("/api/auth/session" in requests)
@@ -117,6 +121,7 @@ class ConversationTest {
                         webSocket.close(code, reason)
                     }
                 })
+                "/api/status" -> reply("""{"authenticated":true}""")
                 "/api/chat" -> reply("""{"response":"**Fixture reply**","model":"fixture","thread_id":"fixture-thread"}""")
                 "/api/history" -> reply("""
                     {"history":[{"id":"fixture-thread","title":"Fixture thread","message_count":2,
@@ -141,6 +146,7 @@ class ConversationTest {
                 "/api/auth/session":{"get":{}},
                 "/api/auth/logout":{"post":{}},
                 "/api/chat":{"post":{}},
+                "/api/status":{"get":{}},
                 "/api/history":{"get":{}},
                 "/api/session/{thread_id}":{"get":{}}$ws
             }}
@@ -149,7 +155,7 @@ class ConversationTest {
 
     private companion object {
         val protected = setOf(
-            "/api/auth/session", "/api/auth/logout", "/ws/chat", "/api/chat", "/api/history",
+            "/api/auth/session", "/api/auth/logout", "/ws/chat", "/api/chat", "/api/history", "/api/status",
             "/api/session/fixture-thread",
         )
     }

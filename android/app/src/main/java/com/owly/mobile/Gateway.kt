@@ -23,7 +23,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okio.BufferedSink
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
@@ -146,7 +148,7 @@ internal class Gateway(private val origin: HttpUrl, private val client: OkHttpCl
         path.trimStart('/').split('/').forEach { url.addEncodedPathSegment(it) }
         val requestBody = body?.toRequestBody("application/json".toMediaType())
             ?: if (method in setOf("POST", "PUT")) ByteArray(0).toRequestBody(null) else null
-        return Request.Builder().url(url.build()).method(method, requestBody)
+        return Request.Builder().url(url.build()).method(method, requestBody?.let(::OneShotBody))
             .apply { if (token != null) header("Authorization", "Bearer $token") }
     }
 
@@ -255,6 +257,13 @@ internal fun pathSegment(value: String): String {
     require(value.isNotEmpty() && value != "." && value != "..")
     return HttpUrl.Builder().scheme("https").host("invalid.example")
         .addPathSegment(value).build().encodedPath.removePrefix("/")
+}
+
+private class OneShotBody(private val body: RequestBody) : RequestBody() {
+    override fun contentType() = body.contentType()
+    override fun contentLength() = body.contentLength()
+    override fun writeTo(sink: BufferedSink) = body.writeTo(sink)
+    override fun isOneShot() = true
 }
 
 private val gatewayClient = OkHttpClient.Builder()

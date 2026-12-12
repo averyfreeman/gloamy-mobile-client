@@ -2,7 +2,6 @@ package com.owly.mobile
 
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
-
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okhttp3.mockwebserver.MockResponse
@@ -58,6 +57,17 @@ class GatewayTest {
             val turn = server.takeRequest()
             assertEquals("Bearer fixture", turn.getHeader("Authorization"))
             assertEquals("""{"message":"continue","session_id":"abc"}""", turn.body.readUtf8())
+        }
+    }
+
+    @Test
+    fun httpTurnIsNotReplayedAfterServiceUnavailable() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(503).setHeader("Retry-After", "0"))
+            server.enqueue(MockResponse().setBody("""{"response":"duplicate","model":"fixture","thread_id":"abc"}"""))
+            val failure = runCatching { Gateway(server.url("/")).chat("fixture", "hello", null) }.exceptionOrNull()
+            assertEquals(503, (failure as? GatewayFailure)?.code)
+            assertEquals(1, server.requestCount)
         }
     }
 

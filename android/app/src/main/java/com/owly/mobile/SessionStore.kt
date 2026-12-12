@@ -28,6 +28,7 @@ internal class KeystoreSessionStore(context: Context) : SessionStore {
         } catch (_: FileNotFoundException) {
             return null
         }
+        if (bytes.isEmpty()) return null
         require(bytes.size > IV_BYTES)
         val key = keys.getKey(ALIAS, null) as? SecretKey ?: error("Session key unavailable")
         val cipher = Cipher.getInstance(CIPHER)
@@ -51,6 +52,10 @@ internal class KeystoreSessionStore(context: Context) : SessionStore {
         cipher.init(Cipher.ENCRYPT_MODE, key)
         check(cipher.iv.size == IV_BYTES)
         val bytes = cipher.iv + cipher.doFinal(wire.encodeToString(session).encodeToByteArray())
+        replace(bytes)
+    }
+
+    private fun replace(bytes: ByteArray) {
         val output = file.startWrite()
         try {
             output.write(bytes)
@@ -63,10 +68,12 @@ internal class KeystoreSessionStore(context: Context) : SessionStore {
 
     override fun clear() {
         try {
-            file.delete()
+            // Replace atomically so a failed key deletion cannot restore the old session.
+            replace(ByteArray(0))
         } finally {
             keys.deleteEntry(ALIAS)
         }
+        file.delete()
     }
 
     private companion object {

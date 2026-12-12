@@ -88,8 +88,7 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
         val saved = session ?: return@connectJob
         mutable.update { it.copy(origin = saved.origin) }
         if (saved.expired()) {
-            forget()
-            message("Your session expired. Pair again.")
+            if (forget()) message("Your session expired. Pair again.")
             return@connectJob
         }
         val gateway = gateway(saved.origin)
@@ -141,8 +140,7 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
             // Completing local sign-out does not depend on the gateway being reachable.
         } catch (_: IOException) {
         }
-        forget()
-        if (!revoked) message("Signed out here. The gateway could not confirm revocation.")
+        if (forget() && !revoked) message("Signed out here. The gateway could not confirm revocation.")
     }
 
     fun newChat() {
@@ -301,15 +299,22 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
 
     private suspend fun invalidate(saved: SavedSession) {
         if (session !== saved) return
-        forget()
-        message("Your session ended. Pair again.")
+        if (forget()) message("Your session ended. Pair again.")
     }
 
-    private suspend fun forget() {
+    private suspend fun forget(): Boolean {
         session = null
         val origin = state.value.origin
         mutable.value = OwlyState(origin = origin, starting = false, connectionBusy = state.value.connectionBusy)
-        withContext(Dispatchers.IO) { store.clear() }
+        try {
+            withContext(Dispatchers.IO) { store.clear() }
+            return true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            message("Could not finish removing the saved session. Clear Owly’s app data before reconnecting.")
+            return false
+        }
     }
 
     private fun message(text: String) = mutable.update { it.copy(connectionError = text) }

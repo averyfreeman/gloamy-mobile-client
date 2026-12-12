@@ -138,8 +138,9 @@ internal fun OwnerScreen(access: GatewayAccess) {
 
     LaunchedEffect(active?.token) {
         if (active == null) return@LaunchedEffect
-        val expiry = Instant.parse(active.expiresAt)
-        delay(Duration.between(Instant.now(), expiry).toMillis().coerceIn(0, 900_000))
+        val remaining = runCatching { Duration.between(Instant.now(), Instant.parse(active.expiresAt)).toMillis() }
+            .getOrDefault(0)
+        delay(remaining.coerceIn(0, 900_000))
         cleanup.revoke()
         lock()
         status = "The host-owner session expired."
@@ -147,9 +148,9 @@ internal fun OwnerScreen(access: GatewayAccess) {
 
     LaunchedEffect(active?.token, activeFlowId, pollAttempt) {
         if (active == null || activeFlow == null || activeFlowId == null) return@LaunchedEffect
-        val expires = activeFlow.expiresAt?.let(Instant::parse)
         var pending = true
         try {
+            val expires = activeFlow.expiresAt?.let(Instant::parse)
             while (pending) {
                 delay(3_000)
                 if (expires != null && !expires.isAfter(Instant.now())) {
@@ -169,6 +170,14 @@ internal fun OwnerScreen(access: GatewayAccess) {
             }
         } catch (e: CancellationException) {
             throw e
+        } catch (_: java.time.format.DateTimeParseException) {
+            try {
+                gateway.raw("DELETE", "$oauthPath/${pathSegment(activeFlowId)}", active.token)
+            } catch (_: java.io.IOException) {
+                // The gateway also expires the authorization flow.
+            }
+            flow = null
+            status = "The gateway returned an invalid ChatGPT sign-in expiry."
         } catch (e: Exception) {
             fail(e)
         }
