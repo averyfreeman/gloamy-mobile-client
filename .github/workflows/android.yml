@@ -74,8 +74,7 @@ jobs:
           if-no-files-found: warn
 
   emulator:
-    name: API 36 Compose instrumentation and TLS harness
-    needs: checks
+    name: API 36 Compose instrumentation
     runs-on: ubuntu-24.04
     steps:
       - name: Check out mobile client
@@ -99,7 +98,6 @@ jobs:
           api-level: 36
           target: google_apis
           arch: x86_64
-          profile: Pixel_2
           emulator-port: 5554
           emulator-options: -no-window -no-audio -no-boot-anim
           disable-animations: true
@@ -166,7 +164,6 @@ jobs:
           api-level: 36
           target: google_apis
           arch: x86_64
-          profile: Pixel_2
           emulator-port: 5554
           emulator-options: -no-window -no-audio -no-boot-anim
           disable-animations: true
