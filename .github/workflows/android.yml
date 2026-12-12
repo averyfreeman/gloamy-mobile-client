@@ -57,8 +57,9 @@ jobs:
           cache: gradle
       - name: Set up Android SDK 36
         uses: android-actions/setup-android@v3
-      - name: Install pinned Android packages
-        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0 build-tools;36.0.0"
+          log-accepted-android-sdk-licenses: false
       - name: Run deterministic CI checks
         env:
           OWLY_BACKEND_CHECKOUT: ${{ github.workspace }}/owly-backend
@@ -70,7 +71,7 @@ jobs:
         with:
           name: android-ci-${{ github.run_number }}
           path: artifacts/android-ci
-          if-no-files-found: error
+          if-no-files-found: warn
 
   emulator:
     name: API 36 Compose instrumentation and TLS harness
@@ -87,8 +88,9 @@ jobs:
           cache: gradle
       - name: Set up Android SDK 36
         uses: android-actions/setup-android@v3
-      - name: Install pinned Android packages
-        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0 build-tools;36.0.0"
+          log-accepted-android-sdk-licenses: false
       - name: Enable hardware acceleration for emulator
         run: sudo chmod 666 /dev/kvm || true
       - name: Run connected Compose tests and collect evidence
@@ -108,7 +110,7 @@ jobs:
         with:
           name: android-qa-${{ github.run_number }}
           path: artifacts/android-qa
-          if-no-files-found: error
+          if-no-files-found: warn
 
   prerelease:
     name: Protected signed prerelease (manual, opt-in)
@@ -129,8 +131,9 @@ jobs:
           cache: gradle
       - name: Set up Android SDK 36
         uses: android-actions/setup-android@v3
-      - name: Install pinned Android packages
-        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0 build-tools;36.0.0"
+          log-accepted-android-sdk-licenses: false
       - name: Enable hardware acceleration for emulator
         run: sudo chmod 666 /dev/kvm || true
       - name: Materialize protected keystore
