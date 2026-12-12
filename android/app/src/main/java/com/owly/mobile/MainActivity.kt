@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -101,7 +103,7 @@ private fun OwlyTheme(content: @Composable () -> Unit) {
 private fun OwlyApp(state: OwlyState, model: OwlyViewModel) {
     if (!state.sessionActive) {
         Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-            ConnectScreen(state, model, Modifier.padding(padding))
+            ConnectScreen(state, model, Modifier.padding(padding).consumeWindowInsets(padding).imePadding())
         }
         return
     }
@@ -133,7 +135,11 @@ private fun OwlyApp(state: OwlyState, model: OwlyViewModel) {
             }
         },
     ) { padding ->
-        NavHost(navController = nav, startDestination = "Chat", modifier = Modifier.padding(padding)) {
+        NavHost(
+            navController = nav,
+            startDestination = "Chat",
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
+        ) {
             composable("Chat") { ChatScreen(state, model) }
             composable("History") {
                 HistoryScreen(state, model) {
